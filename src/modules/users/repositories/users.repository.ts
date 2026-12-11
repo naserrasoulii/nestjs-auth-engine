@@ -5,6 +5,7 @@ import type { Prisma, User, UserStatus } from '@generated/prisma/client';
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaErrorCode } from '@infrastructure/database/enums/prisma-error-code.enum';
 import { isPrismaError } from '@infrastructure/database/utils/prisma-error.util';
+import type { TransactionClient } from '@infrastructure/database/types/transaction-client.type';
 
 import type { CreateUserInput } from '../interfaces/create-user.interface';
 import type { UpdateUserInput } from '../interfaces/update-user.interface';
@@ -18,9 +19,14 @@ import {
 export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(input: CreateUserInput): Promise<User> {
+  async create(
+    input: CreateUserInput,
+    transaction?: TransactionClient,
+  ): Promise<User> {
+    const client = transaction ?? this.prisma;
+
     try {
-      return await this.prisma.user.create({
+      return await client.user.create({
         data: {
           email: input.email,
           firstName: input.firstName,

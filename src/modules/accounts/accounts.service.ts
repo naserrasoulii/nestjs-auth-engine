@@ -11,7 +11,7 @@ import { PasswordService } from './services/password.service';
 
 import type { AccountSummary } from './interfaces/account-summary.interface';
 import type { CreateLocalAccountInput } from './interfaces/create-local-account.interface';
-
+import type { TransactionClient } from '@infrastructure/database/types/transaction-client.type';
 import {
   AccountAlreadyExistsError,
   AccountUserNotFoundError,
@@ -24,14 +24,30 @@ export class AccountsService {
     private readonly passwordService: PasswordService,
   ) {}
 
+  hashPassword(password: string): Promise<string> {
+    return this.passwordService.hash(password);
+  }
+
+  createLocalAccountWithHash(
+    userId: string,
+    passwordHash: string,
+    transaction?: TransactionClient,
+  ): Promise<AccountSummary> {
+    return this.execute(() =>
+      this.accountsRepository.createLocalAccount(
+        userId,
+        passwordHash,
+        transaction,
+      ),
+    );
+  }
+
   async createLocalAccount(
     input: CreateLocalAccountInput,
   ): Promise<AccountSummary> {
-    const passwordHash = await this.passwordService.hash(input.password);
+    const passwordHash = await this.hashPassword(input.password);
 
-    return this.execute(() =>
-      this.accountsRepository.createLocalAccount(input.userId, passwordHash),
-    );
+    return this.createLocalAccountWithHash(input.userId, passwordHash);
   }
 
   findByUserId(userId: string): Promise<AccountSummary[]> {

@@ -13,6 +13,7 @@ import { UsersRepository } from './repositories/users.repository';
 
 import type { CreateUserInput } from './interfaces/create-user.interface';
 import type { UpdateUserInput } from './interfaces/update-user.interface';
+import type { TransactionClient } from '@infrastructure/database/types/transaction-client.type';
 
 import {
   UserAlreadyExistsError,
@@ -23,8 +24,11 @@ import {
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  create(input: CreateUserInput): Promise<User> {
-    return this.execute(() => this.usersRepository.create(input));
+  create(
+    input: CreateUserInput,
+    transaction?: TransactionClient,
+  ): Promise<User> {
+    return this.execute(() => this.usersRepository.create(input, transaction));
   }
 
   findById(id: string): Promise<User | null> {

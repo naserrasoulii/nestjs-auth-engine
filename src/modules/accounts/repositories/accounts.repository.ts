@@ -8,6 +8,7 @@ import { PrismaErrorCode } from '@infrastructure/database/enums/prisma-error-cod
 import { isPrismaError } from '@infrastructure/database/utils/prisma-error.util';
 
 import type { AccountSummary } from '../interfaces/account-summary.interface';
+import type { TransactionClient } from '@infrastructure/database/types/transaction-client.type';
 
 import {
   AccountAlreadyExistsError,
@@ -30,9 +31,12 @@ export class AccountsRepository {
   async createLocalAccount(
     userId: string,
     passwordHash: string,
+    transaction?: TransactionClient,
   ): Promise<AccountSummary> {
+    const client = transaction ?? this.prisma;
+
     try {
-      return await this.prisma.account.create({
+      return await client.account.create({
         data: {
           userId,
           provider: AccountProvider.LOCAL,
