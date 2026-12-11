@@ -10,7 +10,7 @@ async function bootstrap() {
   const config = app.get<ConfigType<typeof appConfig>>(
     appConfig.KEY,
   );
-
+  app.enableShutdownHooks();
   await app.listen(config.port);
 }
 
