@@ -72,12 +72,20 @@ export class UsersService {
     return this.execute(() => this.usersRepository.update(id, data));
   }
 
-  updateStatus(id: string, status: UserStatus): Promise<User> {
-    return this.execute(() => this.usersRepository.updateStatus(id, status));
+  updateStatus(
+    id: string,
+    status: UserStatus,
+    transaction?: TransactionClient,
+  ): Promise<User> {
+    return this.execute(() =>
+      this.usersRepository.updateStatus(id, status, transaction),
+    );
   }
 
-  verifyEmail(id: string): Promise<User> {
-    return this.execute(() => this.usersRepository.verifyEmail(id));
+  verifyEmail(id: string, transaction?: TransactionClient): Promise<User> {
+    return this.execute(() =>
+      this.usersRepository.verifyEmail(id, transaction),
+    );
   }
 
   private async execute<T>(operation: () => Promise<T>): Promise<T> {

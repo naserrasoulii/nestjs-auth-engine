@@ -69,13 +69,22 @@ export class UsersRepository {
     return this.updateUser(id, input);
   }
 
-  updateStatus(id: string, status: UserStatus): Promise<User> {
-    return this.updateUser(id, { status });
+  updateStatus(
+    id: string,
+    status: UserStatus,
+    transaction?: TransactionClient,
+  ): Promise<User> {
+    return this.updateUser(id, { status }, transaction);
   }
 
-  async verifyEmail(id: string): Promise<User> {
+  async verifyEmail(
+    id: string,
+    transaction?: TransactionClient,
+  ): Promise<User> {
+    const client = transaction ?? this.prisma;
+
     try {
-      return await this.prisma.user.update({
+      return await client.user.update({
         where: {
           id,
           status: {
@@ -90,7 +99,9 @@ export class UsersRepository {
       });
     } catch (error: unknown) {
       if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) {
-        const user = await this.findById(id);
+        const user = await client.user.findUnique({
+          where: { id },
+        });
 
         if (!user) {
           throw new UserNotFoundError();
@@ -110,9 +121,12 @@ export class UsersRepository {
   private async updateUser(
     id: string,
     data: Prisma.UserUpdateInput,
+    transaction?: TransactionClient,
   ): Promise<User> {
+    const client = transaction ?? this.prisma;
+
     try {
-      return await this.prisma.user.update({
+      return await client.user.update({
         where: { id },
         data,
       });
