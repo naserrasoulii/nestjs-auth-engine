@@ -17,6 +17,8 @@ import { AccountsModule } from '@modules/accounts/accounts.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
+import { TokenService } from './services/token.service';
+
 @Module({
   imports: [
     DatabaseModule,
@@ -55,6 +57,6 @@ import { AuthService } from './auth.service';
 
   controllers: [AuthController],
 
-  providers: [AuthService],
+  providers: [AuthService, TokenService],
 })
 export class AuthModule {}
