@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { Prisma } from '@generated/prisma/client';
-
-import type { User, UserStatus } from '@generated/prisma/client';
+import type { Prisma, User, UserStatus } from '@generated/prisma/client';
 
 import { PrismaService } from '@infrastructure/database/prisma.service';
+import { PrismaErrorCode } from '@infrastructure/database/enums/prisma-error-code.enum';
+import { isPrismaError } from '@infrastructure/database/utils/prisma-error.util';
 
 import type { CreateUserInput } from '../interfaces/create-user.interface';
-import type { UpdateUserInput } from '../interfaces/update-user-interface';
+import type { UpdateUserInput } from '../interfaces/update-user.interface';
 
 import {
   UserAlreadyExistsError,
@@ -22,16 +22,13 @@ export class UsersRepository {
     try {
       return await this.prisma.user.create({
         data: {
-          email: this.normalizeEmail(input.email),
-          firstName: input.firstName.trim(),
-          lastName: input.lastName.trim(),
+          email: input.email,
+          firstName: input.firstName,
+          lastName: input.lastName,
         },
       });
     } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (isPrismaError(error, PrismaErrorCode.UNIQUE_CONSTRAINT)) {
         throw new UserAlreadyExistsError();
       }
 
@@ -47,20 +44,14 @@ export class UsersRepository {
 
   findByEmail(email: string): Promise<User | null> {
     return this.prisma.user.findUnique({
-      where: {
-        email: this.normalizeEmail(email),
-      },
+      where: { email },
     });
   }
 
   async existsByEmail(email: string): Promise<boolean> {
     const user = await this.prisma.user.findUnique({
-      where: {
-        email: this.normalizeEmail(email),
-      },
-      select: {
-        id: true,
-      },
+      where: { email },
+      select: { id: true },
     });
 
     return user !== null;
@@ -90,18 +81,11 @@ export class UsersRepository {
         data,
       });
     } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
+      if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) {
         throw new UserNotFoundError();
       }
 
       throw error;
     }
-  }
-
-  private normalizeEmail(email: string): string {
-    return email.trim().toLowerCase();
   }
 }
