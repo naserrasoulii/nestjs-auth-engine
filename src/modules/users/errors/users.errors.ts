@@ -11,3 +11,10 @@ export class UserNotFoundError extends Error {
     this.name = 'UserNotFoundError';
   }
 }
+
+export class EmailVerificationNotAllowedError extends Error {
+  constructor() {
+    super('Email verification is not allowed');
+    this.name = 'EmailVerificationNotAllowedError';
+  }
+}

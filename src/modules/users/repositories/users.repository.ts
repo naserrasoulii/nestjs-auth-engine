@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Prisma, User, UserStatus } from '@generated/prisma/client';
+import type { Prisma, User } from '@generated/prisma/client';
+import { UserStatus } from '@generated/prisma/client';
 
 import { PrismaService } from '@infrastructure/database/prisma.service';
 import { PrismaErrorCode } from '@infrastructure/database/enums/prisma-error-code.enum';
@@ -13,6 +14,7 @@ import type { UpdateUserInput } from '../interfaces/update-user.interface';
 import {
   UserAlreadyExistsError,
   UserNotFoundError,
+  EmailVerificationNotAllowedError,
 } from '../errors/users.errors';
 
 @Injectable()
@@ -71,10 +73,38 @@ export class UsersRepository {
     return this.updateUser(id, { status });
   }
 
-  verifyEmail(id: string): Promise<User> {
-    return this.updateUser(id, {
-      emailVerifiedAt: new Date(),
-    });
+  async verifyEmail(id: string): Promise<User> {
+    try {
+      return await this.prisma.user.update({
+        where: {
+          id,
+          status: {
+            in: [UserStatus.PENDING_VERIFICATION, UserStatus.ACTIVE],
+          },
+          emailVerifiedAt: null,
+        },
+        data: {
+          emailVerifiedAt: new Date(),
+          status: UserStatus.ACTIVE,
+        },
+      });
+    } catch (error: unknown) {
+      if (isPrismaError(error, PrismaErrorCode.RECORD_NOT_FOUND)) {
+        const user = await this.findById(id);
+
+        if (!user) {
+          throw new UserNotFoundError();
+        }
+
+        if (user.emailVerifiedAt !== null) {
+          return user;
+        }
+
+        throw new EmailVerificationNotAllowedError();
+      }
+
+      throw error;
+    }
   }
 
   private async updateUser(

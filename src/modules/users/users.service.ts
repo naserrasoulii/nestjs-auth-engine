@@ -18,6 +18,7 @@ import type { TransactionClient } from '@infrastructure/database/types/transacti
 import {
   UserAlreadyExistsError,
   UserNotFoundError,
+  EmailVerificationNotAllowedError,
 } from './errors/users.errors';
 
 @Injectable()
@@ -89,6 +90,10 @@ export class UsersService {
 
       if (error instanceof UserNotFoundError) {
         throw new NotFoundException(error.message);
+      }
+
+      if (error instanceof EmailVerificationNotAllowedError) {
+        throw new ConflictException(error.message);
       }
 
       throw error;
