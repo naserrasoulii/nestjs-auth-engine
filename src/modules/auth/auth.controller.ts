@@ -5,6 +5,7 @@ import {
   ApiOperation,
   ApiBadRequestResponse,
   ApiConflictResponse,
+  ApiUnauthorizedResponse,
   ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
 
@@ -17,6 +18,9 @@ import { AuthService } from './auth.service';
 
 import { RegisterDto } from './dto/register.dto';
 import { RegisterResponseDto } from './dto/register-response.dto';
+
+import { LoginDto } from './dto/login.dto';
+import { LoginResponseDto } from './dto/login-response.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -46,5 +50,30 @@ export class AuthController {
   })
   register(@Body() dto: RegisterDto): Promise<RegisterResponseDto> {
     return this.authService.register(dto);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @ResponseMessages('Login successful')
+  @ApiOperation({
+    summary: 'Authenticate a user',
+    description:
+      'Authenticates an active user with a verified email and returns a JWT access token.',
+  })
+  @ApiSuccessResponse(LoginResponseDto, HttpStatus.OK)
+  @ApiBadRequestResponse({
+    description: 'Invalid login data',
+    type: ErrorResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication failed',
+    type: ErrorResponseDto,
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+    type: ErrorResponseDto,
+  })
+  login(@Body() dto: LoginDto): Promise<LoginResponseDto> {
+    return this.authService.login(dto);
   }
 }

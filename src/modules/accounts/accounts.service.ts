@@ -61,15 +61,16 @@ export class AccountsService {
     return this.accountsRepository.findByProvider(provider, providerAccountId);
   }
 
-  async verifyPassword(userId: string, password: string): Promise<boolean> {
+  async verifyPassword(
+    userId: string | null,
+    password: string,
+  ): Promise<boolean> {
     const passwordHash =
-      await this.accountsRepository.findLocalPasswordHash(userId);
+      userId !== null
+        ? await this.accountsRepository.findLocalPasswordHash(userId)
+        : null;
 
-    if (!passwordHash) {
-      return false;
-    }
-
-    return this.passwordService.verify(password, passwordHash);
+    return this.passwordService.verifyOrDummy(password, passwordHash);
   }
 
   private async execute<T>(operation: () => Promise<T>): Promise<T> {
