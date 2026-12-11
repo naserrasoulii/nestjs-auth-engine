@@ -11,9 +11,16 @@ import { ResponseInterceptor } from '@common/interceptors/response.interceptor';
 
 import { HealthModule } from '@modules/health/health.module';
 import { UsersModule } from '@modules/users/users.module';
+import { AccountsModule } from '@modules/accounts/accounts.module';
 
 @Module({
-  imports: [AppConfigModule, DatabaseModule, HealthModule, UsersModule],
+  imports: [
+    AppConfigModule,
+    DatabaseModule,
+    HealthModule,
+    UsersModule,
+    AccountsModule,
+  ],
 
   providers: [
     {
