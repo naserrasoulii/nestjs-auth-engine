@@ -1,7 +1,8 @@
 import 'dotenv/config';
 
 import { NestFactory } from '@nestjs/core';
-
+import { PASSWORD_POLICY } from '@common/constants/password-policy.constant';
+import { isValidPassword } from '@common/utils/password-policy.util';
 import { SeedModule } from './seed.module';
 import { UsersSeeder } from './seeders/users.seeder';
 
@@ -16,13 +17,13 @@ async function bootstrap(): Promise<void> {
 
   const password = process.env.SEED_PASSWORD;
 
-  if (
-    !password ||
-    password.trim().length === 0 ||
-    password.length < 15 ||
-    password.length > 128
-  ) {
-    throw new Error('SEED_PASSWORD must contain between 15 and 128 characters');
+  if (!isValidPassword(password)) {
+    throw new Error(
+      `SEED_PASSWORD must contain between ` +
+        `${PASSWORD_POLICY.MIN_LENGTH} and ` +
+        `${PASSWORD_POLICY.MAX_LENGTH} characters ` +
+        `and must not contain only whitespace`,
+    );
   }
 
   const app = await NestFactory.createApplicationContext(SeedModule, {
