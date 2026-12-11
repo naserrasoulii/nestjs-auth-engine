@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
-import { APP_PIPE, APP_FILTER } from '@nestjs/core';
+
+import {
+  APP_PIPE,
+  APP_FILTER,
+  APP_INTERCEPTOR,
+} from '@nestjs/core';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -9,6 +14,7 @@ import { DatabaseModule } from './infrastructure/database/database.module';
 
 import { AppValidationPipe } from './common/pipes/validation.pipe';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 
 @Module({
   imports: [
@@ -27,6 +33,10 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseInterceptor,
     },
   ],
 })
