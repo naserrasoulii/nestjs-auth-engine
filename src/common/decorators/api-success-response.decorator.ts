@@ -1,15 +1,8 @@
-import {
-  applyDecorators,
-  HttpStatus,
-} from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 
 import type { Type } from '@nestjs/common';
 
-import {
-  ApiExtraModels,
-  ApiResponse,
-  getSchemaPath,
-} from '@nestjs/swagger';
+import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 
 import { SuccessResponseDto } from '../dto/success-response.dto';
 
@@ -20,10 +13,7 @@ export function ApiSuccessResponse(
   const isPrimitive = typeof model === 'string';
 
   return applyDecorators(
-    ApiExtraModels(
-      SuccessResponseDto,
-      ...(!isPrimitive ? [model] : []),
-    ),
+    ApiExtraModels(SuccessResponseDto, ...(!isPrimitive ? [model] : [])),
 
     ApiResponse({
       status: statusCode,

@@ -2,17 +2,15 @@ import { NestFactory } from '@nestjs/core';
 import { VersioningType } from '@nestjs/common';
 
 import type { ConfigType } from '@nestjs/config';
+import appConfig from '@config/app.config';
 
+import { setupSwagger } from '@config/swagger.config';
 import { AppModule } from './app.module';
-import appConfig from './config/app.config';
-import { setupSwagger } from './config/swagger.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const config = app.get<ConfigType<typeof appConfig>>(
-    appConfig.KEY,
-  );
+  const config = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
 
   app.setGlobalPrefix('api');
 

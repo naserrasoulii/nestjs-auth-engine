@@ -9,8 +9,8 @@ import {
 import type { ConfigType } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-import { PrismaClient } from '../../generated/prisma/client';
-import databaseConfig from '../../config/database.config';
+import databaseConfig from '@config/database.config';
+import { PrismaClient } from '@generated/prisma/client';
 
 @Injectable()
 export class PrismaService
@@ -35,9 +35,7 @@ export class PrismaService
 
     await this.$queryRaw`SELECT 1`;
 
-    this.logger.log(
-      `Connected to database: ${this.config.provider}`,
-    );
+    this.logger.log(`Connected to database: ${this.config.provider}`);
   }
 
   async onModuleDestroy(): Promise<void> {

@@ -1,26 +1,19 @@
 import { Module } from '@nestjs/common';
 
-import {
-  APP_PIPE,
-  APP_FILTER,
-  APP_INTERCEPTOR,
-} from '@nestjs/core';
+import { APP_PIPE, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
-import { AppConfigModule } from './config/config.module';
-import { DatabaseModule } from './infrastructure/database/database.module';
+import { AppConfigModule } from '@config/config.module';
+import { DatabaseModule } from '@infrastructure/database/database.module';
 
-import { AppValidationPipe } from './common/pipes/validation.pipe';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { AppValidationPipe } from '@common/pipes/validation.pipe';
+import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
+import { ResponseInterceptor } from '@common/interceptors/response.interceptor';
 
 @Module({
-  imports: [
-    AppConfigModule,
-    DatabaseModule,
-  ],
+  imports: [AppConfigModule, DatabaseModule],
 
   controllers: [AppController],
 

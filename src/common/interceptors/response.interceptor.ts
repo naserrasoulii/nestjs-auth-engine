@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  HttpStatus,
-  StreamableFile,
-} from '@nestjs/common';
+import { Injectable, HttpStatus, StreamableFile } from '@nestjs/common';
 
 import type {
   CallHandler,
@@ -26,10 +22,7 @@ export class ResponseInterceptor implements NestInterceptor {
     private readonly httpAdapterHost: HttpAdapterHost,
   ) {}
 
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<unknown> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const { httpAdapter } = this.httpAdapterHost;
     const http = context.switchToHttp();
 
@@ -39,14 +32,10 @@ export class ResponseInterceptor implements NestInterceptor {
       statusCode: number;
     }>();
 
-    const messages =
-      this.reflector.getAllAndOverride<string[]>(
-        RESPONSE_MESSAGES_KEY,
-        [
-          context.getHandler(),
-          context.getClass(),
-        ],
-      ) ?? ['Request completed successfully'];
+    const messages = this.reflector.getAllAndOverride<string[]>(
+      RESPONSE_MESSAGES_KEY,
+      [context.getHandler(), context.getClass()],
+    ) ?? ['Request completed successfully'];
 
     return next.handle().pipe(
       map((data: unknown) => {
@@ -67,9 +56,7 @@ export class ResponseInterceptor implements NestInterceptor {
           messages,
           data: data ?? null,
           timestamp: new Date().toISOString(),
-          path: httpAdapter
-            .getRequestUrl(request)
-            .split('?')[0],
+          path: httpAdapter.getRequestUrl(request).split('?')[0],
         };
 
         return responseBody;

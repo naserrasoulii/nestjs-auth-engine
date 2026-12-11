@@ -15,9 +15,7 @@ import { ErrorResponseDto } from './common/dto/error-response.dto';
 @ApiTags('Application')
 @Controller()
 export class AppController {
-  constructor(
-    private readonly appService: AppService,
-  ) {}
+  constructor(private readonly appService: AppService) {}
 
   @Get()
   @ApiOperation({

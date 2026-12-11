@@ -1,26 +1,16 @@
-import {
-  Catch,
-  HttpException,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
+import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 
-import type {
-  ArgumentsHost,
-  ExceptionFilter,
-} from '@nestjs/common';
+import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 
 import { HttpAdapterHost } from '@nestjs/core';
 
-import type { ErrorResponse } from '../interfaces/error-response.interface';
+import type { ErrorResponse } from '@common/interfaces/error-response.interface';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
 
-  constructor(
-    private readonly httpAdapterHost: HttpAdapterHost,
-  ) {}
+  constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const { httpAdapter } = this.httpAdapterHost;
@@ -34,9 +24,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const path = httpAdapter
-      .getRequestUrl(request)
-      .split('?')[0];
+    const path = httpAdapter.getRequestUrl(request).split('?')[0];
 
     const responseBody: ErrorResponse = {
       status: false,
@@ -47,9 +35,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     };
 
     if (statusCode >= 500) {
-      this.logger.error(
-        `Internal server error (${statusCode})`,
-      );
+      this.logger.error(`Internal server error (${statusCode})`);
     }
 
     if (httpAdapter.isHeadersSent(response)) {
@@ -57,18 +43,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return;
     }
 
-    httpAdapter.reply(
-      response,
-      responseBody,
-      statusCode,
-    );
+    httpAdapter.reply(response, responseBody, statusCode);
   }
 
   private getErrorMessages(exception: unknown): string[] {
-    if (
-      !(exception instanceof HttpException) ||
-      exception.getStatus() >= 500
-    ) {
+    if (!(exception instanceof HttpException) || exception.getStatus() >= 500) {
       return ['Internal Server Error'];
     }
 

@@ -7,14 +7,9 @@ export const envValidationSchema = Joi.object({
     .valid('development', 'production', 'test')
     .default('development'),
 
-  APP_NAME: Joi.string()
-    .default('nestjs-auth-engine'),
+  APP_NAME: Joi.string().default('nestjs-auth-engine'),
 
-  APP_PORT: Joi.number()
-    .integer()
-    .min(1)
-    .max(65535)
-    .default(3000),
+  APP_PORT: Joi.number().integer().min(1).max(65535).default(3000),
 
   DATABASE_PROVIDER: Joi.string()
     .valid(...Object.values(DatabaseProvider))
