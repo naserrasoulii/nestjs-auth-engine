@@ -1,5 +1,7 @@
 import { NestFactory } from '@nestjs/core';
-import { ConfigType } from '@nestjs/config';
+import { VersioningType } from '@nestjs/common';
+
+import type { ConfigType } from '@nestjs/config';
 
 import { AppModule } from './app.module';
 import appConfig from './config/app.config';
@@ -10,7 +12,16 @@ async function bootstrap() {
   const config = app.get<ConfigType<typeof appConfig>>(
     appConfig.KEY,
   );
+
+  app.setGlobalPrefix('api');
+
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: '1',
+  });
+
   app.enableShutdownHooks();
+
   await app.listen(config.port);
 }
 
