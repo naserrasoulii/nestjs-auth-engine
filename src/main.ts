@@ -5,6 +5,7 @@ import type { ConfigType } from '@nestjs/config';
 
 import { AppModule } from './app.module';
 import appConfig from './config/app.config';
+import { setupSwagger } from './config/swagger.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -21,6 +22,10 @@ async function bootstrap() {
   });
 
   app.enableShutdownHooks();
+
+  if (config.environment === 'development') {
+    setupSwagger(app);
+  }
 
   await app.listen(config.port);
 }
