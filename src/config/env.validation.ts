@@ -18,4 +18,12 @@ export const envValidationSchema = Joi.object({
   DATABASE_URL: Joi.string()
     .uri({ scheme: ['postgresql', 'postgres'] })
     .required(),
+
+  JWT_ACCESS_SECRET: Joi.string().hex().length(64).required(),
+
+  JWT_ACCESS_EXPIRES_IN: Joi.number().integer().min(60).max(3600).default(900),
+
+  JWT_ISSUER: Joi.string().trim().min(1).max(100).default('nestjs-auth-engine'),
+
+  JWT_AUDIENCE: Joi.string().trim().min(1).max(100).default('nestjs-auth-api'),
 });
