@@ -10,9 +10,10 @@ import { HttpExceptionFilter } from '@common/filters/http-exception.filter';
 import { ResponseInterceptor } from '@common/interceptors/response.interceptor';
 
 import { HealthModule } from '@modules/health/health.module';
+import { UsersModule } from '@modules/users/users.module';
 
 @Module({
-  imports: [AppConfigModule, DatabaseModule, HealthModule],
+  imports: [AppConfigModule, DatabaseModule, HealthModule, UsersModule],
 
   providers: [
     {
