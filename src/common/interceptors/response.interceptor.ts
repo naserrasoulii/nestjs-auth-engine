@@ -7,7 +7,7 @@ import type {
 } from '@nestjs/common';
 
 import { Reflector, HttpAdapterHost } from '@nestjs/core';
-
+import { getRequestPath } from '@common/utils/request-path.util';
 import { map } from 'rxjs';
 import type { Observable } from 'rxjs';
 
@@ -29,7 +29,7 @@ export class ResponseInterceptor implements NestInterceptor {
     const request = http.getRequest<unknown>();
 
     const response = http.getResponse<{
-      statusCode: number;
+      statusCode: HttpStatus;
     }>();
 
     const messages = this.reflector.getAllAndOverride<string[]>(
@@ -40,11 +40,12 @@ export class ResponseInterceptor implements NestInterceptor {
     return next.handle().pipe(
       map((data: unknown) => {
         const statusCode = response.statusCode;
-
+        const numericStatusCode = Number(statusCode);
         if (
           statusCode === HttpStatus.NO_CONTENT ||
           statusCode === HttpStatus.RESET_CONTENT ||
-          (statusCode >= 300 && statusCode < 400) ||
+          (numericStatusCode >= 300 && numericStatusCode < 400) ||
+          data instanceof StreamableFile ||
           data instanceof StreamableFile
         ) {
           return data;
@@ -56,7 +57,7 @@ export class ResponseInterceptor implements NestInterceptor {
           messages,
           data: data ?? null,
           timestamp: new Date().toISOString(),
-          path: httpAdapter.getRequestUrl(request).split('?')[0],
+          path: getRequestPath(httpAdapter.getRequestUrl(request)),
         };
 
         return responseBody;

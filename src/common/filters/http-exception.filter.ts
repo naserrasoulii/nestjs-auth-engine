@@ -1,7 +1,7 @@
 import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
-
+import { getRequestPath } from '@common/utils/request-path.util';
 import { HttpAdapterHost } from '@nestjs/core';
 
 import type { ErrorResponse } from '@common/interfaces/error-response.interface';
@@ -24,8 +24,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const path = httpAdapter.getRequestUrl(request).split('?')[0];
-
+    const path = getRequestPath(httpAdapter.getRequestUrl(request));
     const responseBody: ErrorResponse = {
       status: false,
       statusCode,
